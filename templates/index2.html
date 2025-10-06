@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>吉林大学校史智能问答系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            display: flex;
+            flex-direction: row;
+            gap: 50px;
+        }
+        .main {
+            flex: 2;
+        }
+        .sidebar {
+            flex: 1;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+        }
+        input[type=text] {
+            width: 80%;
+            padding: 10px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        .answer {
+            margin-top: 30px;
+            font-size: 18px;
+            color: green;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #333;
+        }
+        h2 {
+            font-size: 20px;
+            color: #444;
+        }
+        ul {
+            margin-top: 10px;
+        }
+        li {
+            margin-bottom: 5px;
+        }
+        #loading {
+            margin-top: 20px;
+            font-size: 16px;
+            color: orange;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="main">
+        <h1>吉林大学校史智能问答系统</h1>
+        <input type="text" id="question" placeholder="请输入您的问题..." onkeydown="if(event.key==='Enter'){askQuestion();}">
+        <button onclick="askQuestion()">提问</button>
+
+        <div id="loading">正在查询，请稍等...</div>
+        <div class="answer" id="answer"></div>
+    </div>
+
+    <div class="sidebar">
+        <h2>你可以这么问：</h2>
+        <ul>
+            <li>人物履历类：唐敖庆干了哪些事？</li>
+            <li>事件参与者类：五校合并大会有哪些人在场？</li>
+            <li>年度大事类：1978年学校有哪些大事？</li>
+            <li>事件年份类：五校合并大会在哪一年发生？</li>
+            <li>机构履历类：哲学系参与了哪些工作？</li>
+            <li>事件参与机构类：基础学科教材编写有哪些机构参与？</li>
+            <li>人物特定时间经历类：唐敖庆在1978年做了什么？</li>
+            <li>事件日期类：新吉大成立是在几月几号？</li>
+            <li>事件内容类：五校合并的具体经过是怎样的？</li>
+            <li>校领导查询：1988年吉大的校长是谁？</li>
+            <li>其他问题：无法回答的问题提示更换问法</li>
+        </ul>
+    </div>
+
+    <script>
+        function askQuestion() {
+            var questionInput = document.getElementById('question');
+            var question = questionInput.value.trim();
+            if (!question) {
+                alert('请输入问题！');
+                return;
+            }
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('answer').innerText = '';
+            fetch('/qa?question=' + encodeURIComponent(question))
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('loading').style.display = 'none';
+                    if (data.answer) {
+                        document.getElementById('answer').innerText = "答案：" + data.answer;
+                    } else {
+                        document.getElementById('answer').innerText = "出错了：" + (data.error || "未知错误");
+                    }
+                    questionInput.value = ''; // 清空输入框
+                })
+                .catch(error => {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('answer').innerText = "请求失败：" + error;
+                });
+        }
+    </script>
+</body>
+</html>

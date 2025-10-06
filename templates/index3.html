@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>吉林大学校史智能问答系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            display: flex;
+            flex-direction: row;
+            gap: 50px;
+        }
+        .main {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar {
+            flex: 1;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+        }
+        .chat-container {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            background-color: #fff;
+        }
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .user-message {
+            background-color: #e3f2fd;
+            margin-left: auto;
+            text-align: right;
+        }
+        .system-message {
+            background-color: #f1f1f1;
+            margin-right: auto;
+        }
+        .input-container {
+            display: flex;
+            margin-top: 10px;
+        }
+        input[type=text] {
+            flex: 1;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin-left: 10px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .answer {
+            margin-top: 10px;
+            font-size: 18px;
+            color: green;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #333;
+        }
+        h2 {
+            font-size: 20px;
+            color: #444;
+        }
+        ul {
+            margin-top: 10px;
+        }
+        li {
+            margin-bottom: 5px;
+        }
+        #loading {
+            margin-top: 20px;
+            font-size: 16px;
+            color: orange;
+            display: none;
+        }
+        .clear-chat {
+            background-color: #f44336;
+        }
+        .clear-chat:hover {
+            background-color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <div class="main">
+        <h1>吉林大学校史智能问答系统</h1>
+        
+        <!-- 聊天历史记录区域 -->
+        <div class="chat-container" id="chatHistory"></div>
+        
+        <div class="input-container">
+            <input type="text" id="question" placeholder="请输入您的问题..." onkeydown="if(event.key==='Enter'){askQuestion();}">
+            <button onclick="askQuestion()">提问</button>
+            <button class="clear-chat" onclick="clearChat()">清空对话</button>
+        </div>
+
+        <div id="loading">正在查询，请稍等...</div>
+    </div>
+
+    <div class="sidebar">
+        <h2>你可以这么问：</h2>
+        <ul>
+            <li>人物履历类：唐敖庆干了哪些事？</li>
+            <li>事件参与者类：五校合并大会有哪些人在场？</li>
+            <li>年度大事类：1978年学校有哪些大事？</li>
+            <li>事件年份类：五校合并大会在哪一年发生？</li>
+            <li>机构履历类：哲学系参与了哪些工作？</li>
+            <li>事件参与机构类：基础学科教材编写有哪些机构参与？</li>
+            <li>人物特定时间经历类：唐敖庆在1978年做了什么？</li>
+            <li>事件日期类：新吉大成立是在几月几号？</li>
+            <li>事件内容类：五校合并的具体经过是怎样的？</li>
+            <li>校领导查询：1988年吉大的校长是谁？</li>
+            <li>其他问题：无法回答的问题提示更换问法</li>
+        </ul>
+    </div>
+
+    <script>
+        // 页面加载时从sessionStorage恢复聊天记录
+        document.addEventListener('DOMContentLoaded', function() {
+            loadChatHistory();
+        });
+
+        // 加载聊天历史记录
+        function loadChatHistory() {
+            const chatHistory = JSON.parse(sessionStorage.getItem('chatHistory')) || [];
+            const chatContainer = document.getElementById('chatHistory');
+            chatContainer.innerHTML = '';
+            
+            chatHistory.forEach(message => {
+                addMessageToChat(message.text, message.type);
+            });
+            
+            // 滚动到底部
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // 保存聊天记录到sessionStorage
+        function saveChatHistory() {
+            const chatContainer = document.getElementById('chatHistory');
+            const messages = chatContainer.querySelectorAll('.chat-message');
+            const chatHistory = [];
+            
+            messages.forEach(message => {
+                chatHistory.push({
+                    text: message.textContent,
+                    type: message.classList.contains('user-message') ? 'user' : 'system'
+                });
+            });
+            
+            sessionStorage.setItem('chatHistory', JSON.stringify(chatHistory));
+        }
+
+        // 添加消息到聊天界面
+        function addMessageToChat(text, type) {
+            const chatContainer = document.getElementById('chatHistory');
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message');
+            messageDiv.classList.add(type === 'user' ? 'user-message' : 'system-message');
+            messageDiv.textContent = text;
+            chatContainer.appendChild(messageDiv);
+            
+            // 滚动到底部
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            // 保存聊天记录
+            saveChatHistory();
+        }
+
+        // 清空聊天记录
+        function clearChat() {
+            const chatContainer = document.getElementById('chatHistory');
+            chatContainer.innerHTML = '';
+            sessionStorage.removeItem('chatHistory');
+        }
+
+        function askQuestion() {
+            var questionInput = document.getElementById('question');
+            var question = questionInput.value.trim();
+            if (!question) {
+                alert('请输入问题！');
+                return;
+            }
+            
+            // 添加用户问题到聊天记录
+            addMessageToChat(question, 'user');
+            
+            document.getElementById('loading').style.display = 'block';
+            fetch('/qa?question=' + encodeURIComponent(question))
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('loading').style.display = 'none';
+                    if (data.answer) {
+                        // 添加系统回答到聊天记录
+                        addMessageToChat(data.answer, 'system');
+                    } else {
+                        // 添加错误信息到聊天记录
+                        addMessageToChat("出错了：" + (data.error || "未知错误"), 'system');
+                    }
+                    questionInput.value = ''; // 清空输入框
+                })
+                .catch(error => {
+                    document.getElementById('loading').style.display = 'none';
+                    // 添加错误信息到聊天记录
+                    addMessageToChat("请求失败：" + error, 'system');
+                });
+        }
+    </script>
+</body>
+</html>
