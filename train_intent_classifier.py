@@ -7,17 +7,15 @@ import random
 from tqdm import tqdm
 import os
 
-# ==== 超参数 ====
 MAX_LEN = 64
 BATCH_SIZE = 32
 EPOCHS = 5
 LR = 2e-5
 NUM_CLASSES = 11
-PRETRAINED_MODEL_NAME = "D:/新建文件夹/辅修毕业论文/项目工程/意图识别/chinese-roberta-wwm-ext"
+PRETRAINED_MODEL_NAME = "../chinese-roberta-wwm-ext"
 DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 
-# ==== 数据集 ====
 class IntentDataset(Dataset):
     def __init__(self, data, tokenizer, max_len):
         self.data = data
@@ -45,8 +43,6 @@ class IntentDataset(Dataset):
             'labels': torch.tensor(label, dtype=torch.long)
         }
 
-
-# ==== 模型 ====
 class BertTextCNNClassifier(nn.Module):
     def __init__(self, pretrained_model, num_classes):
         super(BertTextCNNClassifier, self).__init__()
@@ -67,8 +63,6 @@ class BertTextCNNClassifier(nn.Module):
         x = self.fc(x)
         return x
 
-
-# ==== 训练函数 ====
 def train_epoch(model, data_loader, optimizer, scheduler, loss_fn):
     model.train()
     losses = []
@@ -114,8 +108,6 @@ def eval_model(model, data_loader, loss_fn):
 
     return correct_predictions.double() / len(data_loader.dataset), sum(losses) / len(losses)
 
-
-# ==== 主程序 ====
 def main():
     # 加载数据
     with open('C:/Users/聂坤杰/PycharmProjects/KBQA/训练集数据.json', 'r', encoding='utf-8') as f:
@@ -157,3 +149,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
