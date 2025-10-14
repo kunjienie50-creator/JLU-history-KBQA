@@ -50,7 +50,7 @@ def evaluate(model, tokenizer, test_data_path):
 
 if __name__ == "__main__":
     # 路径
-    TEST_DATA_PATH = './测试集数据.json'  # ←改成你实际测试集文件名
+    TEST_DATA_PATH = './测试集数据.json'  
 
     # 加载模型和tokenizer
     tokenizer = BertTokenizer.from_pretrained(PRETRAINED_MODEL_NAME)
@@ -58,3 +58,4 @@ if __name__ == "__main__":
 
     # 批量测试
     evaluate(model, tokenizer, TEST_DATA_PATH)
+
