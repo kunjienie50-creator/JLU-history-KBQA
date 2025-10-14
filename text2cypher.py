@@ -3,8 +3,6 @@
 import csv
 import os
 
-
-# --- 读取实体词典 ---
 def load_entity_dict(file_path):
     """从csv文件中读取实体词典"""
     entities = []
@@ -31,7 +29,6 @@ def load_entity_dict(file_path):
 机构词典 = load_entity_dict(机构词典文件)
 时间词典 = load_entity_dict(时间词典文件)
 
-# --- 预设Cypher查询模板 ---
 cypher_templates = {
     0: 'MATCH (p:人物 {name: "$人物名"})-[:参与]->(e:事件) RETURN e.name',
     1: 'MATCH (e:事件 {name: "$事件名"})<-[:参与]-(p:人物) RETURN p.name',
@@ -49,7 +46,6 @@ cypher_templates = {
 }
 
 
-# --- 实体匹配函数 ---
 def find_entity(text, entity_list):
     """在文本中查找词典里的实体"""
     for entity in entity_list:
@@ -58,7 +54,6 @@ def find_entity(text, entity_list):
     return None
 
 
-# --- 核心逻辑：生成Cypher ---
 def generate_cypher(text, label):
     """
     中间步骤核心函数
@@ -101,8 +96,6 @@ def generate_cypher(text, label):
 
     return cypher
 
-
-# --- 示例测试入口 ---
 if __name__ == "__main__":
     # 假设上游模型给了输入
     sample_text = "唐敖庆在校期间有哪些突出表现？"
@@ -115,3 +108,4 @@ if __name__ == "__main__":
         print(cypher_query)
     else:
         print("无法生成Cypher语句，请检查输入。")
+
