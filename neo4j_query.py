@@ -1,7 +1,6 @@
 # neo4j_query.py
 from py2neo import Graph
 
-# 数据库连接信息（根据你的配置来）
 graph = Graph("bolt://localhost:7687", auth=("neo4j", "12345678"))
 
 
@@ -21,3 +20,4 @@ def execute_cypher_query(cypher_query):
     except Exception as e:
         print(f"[查询错误] {e}")
         return []
+
